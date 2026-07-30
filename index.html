@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urji Soap Pro Calculator</title>
+<style>
+  :root {
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 10px; min-height: 100vh; }
+  
+  .app-container { max-width: 800px; margin: 0 auto; background: var(--card); border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); overflow: hidden; }
+  
+  .header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 24px; text-align: center; }
+  .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+  .header p { font-size: 14px; opacity: 0.9; }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .tab { flex: 1; padding: 16px; text-align: center; cursor: pointer; font-weight: 600; color: var(--text-light); transition: 0.2s; background: #f8fafc; }
+  .tab.active { color: var(--primary-dark); background: white; border-bottom: 3px solid var(--primary); }
+
+  .content { padding: 24px; display: none; }
+  .content.active { display: block; }
+
+  .section-title { font-size: 16px; font-weight: 700; color: var(--primary-dark); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ''; width: 4px; height: 20px; background: var(--primary); border-radius: 2px; }
+
+  .input-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 12px; align-items: center; }
+  .input-row label { font-size: 14px; font-weight: 500; color: var(--text); }
+  .input-row input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; text-align: right; transition: 0.2s; }
+  .input-row input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .setting-item label { display: block; font-size: 13px; color: var(--text-light); margin-bottom: 6px; }
+  .setting-item input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; text-align: right; }
+
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  .result-card { background: #f8fafc; border-radius: 12px; padding: 16px; border: 1px solid var(--border); }
+  .result-card.highlight { background: #ecfdf5; border-color: #a7f3d0; }
+  .result-label { font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .result-value { font-size: 20px; font-weight: 700; color: var(--text); }
+  .result-value.positive { color: var(--primary-dark); }
+  .result-value.negative { color: var(--danger); }
+
+  .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.2s; margin-top: 20px; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-danger { background: var(--danger); color: white; width: auto; padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+  .btn-load { background: #3b82f6; color: white; width: auto; padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+
+  .history-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .history-table th { text-align: left; padding: 12px 8px; background: #f1f5f9; color: var(--text-light); font-weight: 600; border-bottom: 2px solid var(--border); }
+  .history-table td { padding: 12px 8px; border-bottom: 1px solid var(--border); }
+  .actions { display: flex; gap: 6px; }
+
+  @media (max-width: 600px) {
+    .input-row { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <h1>🧼 Urji Soap Pro</h1>
+    <p>Production & Profitability Tracker</p>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('calc')">📊 Calculator</div>
+    <div class="tab" onclick="switchTab('history')"> Batch History</div>
+  </div>
+
+  <div id="calc" class="content active">
+    <div class="section-title">Recipe Inputs</div>
+    <div class="input-row"><label>1. Urji Brown Noodles (kg)</label><input type="number" id="noodles" value="180" oninput="calc()"><input type="number" id="p_noodles" value="200" placeholder="Price/kg" oninput="calc()"></div>
+    <div class="input-row"><label>2. Brown Dolomite (kg)</label><input type="number" id="dolomite" value="77" oninput="calc()"><input type="number" id="p_dolomite" value="15" placeholder="Price/kg" oninput="calc()"></div>
+    <div class="input-row"><label>3. Silicate (kg)</label><input type="number" id="silicate" value="50" oninput="calc()"><input type="number" id="p_silicate" value="20" placeholder="Price/kg" oninput="calc()"></div>
+    <div class="input-row"><label>4. Soda Ash (kg)</label><input type="number" id="soda" value="2" oninput="calc()"><input type="number" id="p_soda" value="50" placeholder="Price/kg" oninput="calc()"></div>
+    <div class="input-row"><label>5. Water (kg)</label><input type="number" id="water" value="10" oninput="calc()"><input type="number" id="p_water" value="0" placeholder="Price/kg" oninput="calc()"></div>
+    <div class="input-row"><label>6. Perfume (kg)</label><input type="number" id="perfume" value="0" oninput="calc()"><input type="number" id="p_perfume" value="0" placeholder="Price/kg" oninput="calc()"></div>
+
+    <div class="section-title" style="margin-top:24px">Production & Financial Settings</div>
+    <div class="settings-grid">
+      <div class="setting-item"><label>Yield Efficiency (%)</label><input type="number" id="yield" value="97.9" oninput="calc()"></div>
+      <div class="setting-item"><label>Bar Weight (grams)</label><input type="number" id="bar_weight" value="180" oninput="calc()"></div>
+      <div class="setting-item"><label>Extra Costs (Labor/Pack)</label><input type="number" id="extra_cost" value="5000" oninput="calc()"></div>
+      <div class="setting-item"><label>Selling Price per 18kg Unit</label><input type="number" id="sell_price" value="4000" oninput="calc()"></div>
+    </div>
+
+    <div class="section-title" style="margin-top:24px">Live Results</div>
+    <div class="results-grid">
+      <div class="result-card"><div class="result-label">Total Input</div><div class="result-value" id="out_input">0 kg</div></div>
+      <div class="result-card"><div class="result-label">Finished Output</div><div class="result-value" id="out_output">0 kg</div></div>
+      <div class="result-card"><div class="result-label">Total Bars</div><div class="result-value" id="out_bars">0</div></div>
+      <div class="result-card"><div class="result-label">Cartons (50 bars)</div><div class="result-value" id="out_cartons">0</div></div>
+      <div class="result-card"><div class="result-label">Gross Revenue</div><div class="result-value" id="out_gross">0 birr</div></div>
+      <div class="result-card"><div class="result-label">Net Revenue (excl. VAT)</div><div class="result-value" id="out_net">0 birr</div></div>
+      <div class="result-card"><div class="result-label">Total Batch Cost</div><div class="result-value" id="out_cost">0 birr</div></div>
+      <div class="result-card highlight"><div class="result-label">NET PROFIT</div><div class="result-value positive" id="out_profit">0 birr</div></div>
+      <div class="result-card highlight" style="grid-column:span 2"><div class="result-label">PROFIT MARGIN</div><div class="result-value positive" id="out_margin">0.00%</div></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveBatch()">💾 Save This Batch to History</button>
+  </div>
+
+  <div id="history" class="content">
+    <div class="section-title">Saved Batches</div>
+    <div style="overflow-x:auto">
+      <table class="history-table">
+        <thead><tr><th>Date</th><th>Noodles</th><th>Cost</th><th>Revenue</th><th>Profit</th><th>Margin</th><th>Actions</th></tr></thead>
+        <tbody id="history_body"></tbody>
+      </table>
+    </div>
+    <p id="no_history" style="text-align:center;color:var(--text-light);margin-top:40px;display:none">No batches saved yet.</p>
+  </div>
+</div>
+
+<script>
+const fmt=(n)=>new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const get=(id)=>parseFloat(document.getElementById(id).value)||0;
+
+function calc(){
+  const n=get('noodles'),pn=get('p_noodles'),d=get('dolomite'),pd=get('p_dolomite'),s=get('silicate'),ps=get('p_silicate'),sa=get('soda'),psa=get('p_soda'),w=get('water'),pw=get('p_water'),p=get('perfume'),pp=get('p_perfume'),yieldP=get('yield'),extraCost=get('extra_cost'),sellPrice=get('sell_price');
+  const totalInput=n+d+s+sa+w+p;
+  const materialCost=(n*pn)+(d*pd)+(s*ps)+(sa*psa)+(w*pw)+(p*pp);
+  const outputKg=totalInput*(yieldP/100);
+  const totalBars=Math.floor((outputKg*1000)/get('bar_weight'));
+  const cartons=totalBars/50;
+  const units18kg=cartons/2;
+  const grossRev=units18kg*sellPrice;
+  const netRev=grossRev/1.15;
+  const totalCost=materialCost+extraCost;
+  const profit=netRev-totalCost;
+  const margin=netRev>0?(profit/netRev)*100:0;
+  
+  document.getElementById('out_input').innerText=totalInput.toFixed(2)+' kg';
+  document.getElementById('out_output').innerText=outputKg.toFixed(2)+' kg';
+  document.getElementById('out_bars').innerText=totalBars.toLocaleString();
+  document.getElementById('out_cartons').innerText=cartons.toFixed(2);
+  document.getElementById('out_gross').innerText=fmt(grossRev)+' birr';
+  document.getElementById('out_net').innerText=fmt(netRev)+' birr';
+  document.getElementById('out_cost').innerText=fmt(totalCost)+' birr';
+  document.getElementById('out_profit').innerText=fmt(profit)+' birr';
+  document.getElementById('out_margin').innerText=margin.toFixed(2)+'%';
+  
+  document.getElementById('out_profit').className='result-value '+(profit>=0?'positive':'negative');
+  document.getElementById('out_margin').className='result-value '+(margin>=0?'positive':'negative');
+  
+  return{n,totalCost,netRev,profit,margin};
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(tab).classList.add('active');
+  if(tab==='history')renderHistory();
+}
+
+function saveBatch(){
+  const data=calc();
+  const batch={id:Date.now(),date:new Date().toLocaleDateString(),noodles:data.n,totalCost:data.totalCost,revenue:data.netRev,profit:data.profit,margin:data.margin,inputs:{noodles:get('noodles'),p_noodles:get('p_noodles'),dolomite:get('dolomite'),p_dolomite:get('p_dolomite'),silicate:get('silicate'),p_silicate:get('p_silicate'),soda:get('soda'),p_soda:get('p_soda'),water:get('water'),p_water:get('p_water'),perfume:get('perfume'),p_perfume:get('p_perfume'),yield:get('yield'),bar_weight:get('bar_weight'),extra_cost:get('extra_cost'),sell_price:get('sell_price')}};
+  let history=JSON.parse(localStorage.getItem('urji_history')||'[]');
+  history.unshift(batch);
+  localStorage.setItem('urji_history',JSON.stringify(history));
+  alert('✅ Batch saved!');
+  document.querySelectorAll('.tab')[1].click();
+}
+
+function renderHistory(){
+  const history=JSON.parse(localStorage.getItem('urji_history')||'[]');
+  const tbody=document.getElementById('history_body');
+  const noHist=document.getElementById('no_history');
+  tbody.innerHTML='';
+  if(history.length===0){noHist.style.display='block';return;}
+  noHist.style.display='none';
+  history.forEach(b=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+b.date+'</td><td>'+b.noodles+' kg</td><td>'+fmt(b.totalCost)+'</td><td>'+fmt(b.revenue)+'</td><td style="color:'+(b.profit>=0?'var(--primary-dark)':'var(--danger)')+';font-weight:bold">'+fmt(b.profit)+'</td><td>'+b.margin.toFixed(2)+'%</td><td class="actions"><button class="btn-load" onclick="loadBatch('+b.id+')">Load</button><button class="btn-danger" onclick="deleteBatch('+b.id+')">Del</button></td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function loadBatch(id){
+  const history=JSON.parse(localStorage.getItem('urji_history')||'[]');
+  const batch=history.find(b=>b.id===id);
+  if(!batch)return;
+  const inputs=batch.inputs;
+  for(let key in inputs)document.getElementById(key).value=inputs[key];
+  calc();
+  document.querySelectorAll('.tab')[0].click();
+}
+
+function deleteBatch(id){
+  if(!confirm('Delete this batch?'))return;
+  let history=JSON.parse(localStorage.getItem('urji_history')||'[]');
+  history=history.filter(b=>b.id!==id);
+  localStorage.setItem('urji_history',JSON.stringify(history));
+  renderHistory();
+}
+
+calc();
+</script>
+</body>
+</html>
